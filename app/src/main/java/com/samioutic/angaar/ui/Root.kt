@@ -32,8 +32,6 @@ import java.util.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private var greeted = false
-
 @Composable fun Root(store: Store, greeter: Greeter, screen: MutableState<String>) {
     val cfg = store.flow.collectAsState(null).value ?: return
     val scope = rememberCoroutineScope()
@@ -47,8 +45,8 @@ private var greeted = false
         Surface(Modifier.fillMaxSize(), color = colors.background) {
             Box(Modifier.background(Brush.radialGradient(listOf(colors.primary.copy(alpha = .14f), Color.Transparent), radius = 1400f))) {
                 if (cfg["done"] != "yes") Wizard(cfg, set, greeter) else {
-                    LaunchedEffect(Unit) { if (!greeted) { greeted = true; greeter.play(cfg["sound"] ?: "Chime", greeting(cfg), cfg["audio"]) } }
                     Main(cfg, set, screen)
+                    Welcome(cfg, set, greeter)
                 }
             }
         }
@@ -115,7 +113,7 @@ private var greeted = false
         Panel(Modifier.weight(1.8f).fillMaxHeight()) {
             Text(cfg["subtitle"]?.uppercase() ?: "", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp, letterSpacing = 3.sp)
             Text(cfg["car"] ?: "My car", fontSize = 30.sp, fontWeight = FontWeight.Black)
-            Car(cfg, Modifier.weight(1f).fillMaxWidth())
+            CarStage(cfg, set, Modifier.weight(1f).fillMaxWidth(), true)
             if (cfg["image"].isNullOrEmpty()) Row(Modifier.fillMaxWidth(), Arrangement.Center) {
                 paints.forEach { (name, value) ->
                     val selected = (cfg["paint"] ?: "Silver") == name
